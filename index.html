@@ -28,16 +28,20 @@ html,body{overscroll-behavior-y:contain;margin:0;padding:0;background:var(--bg);
 label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
 input,select,textarea{width:100%;box-sizing:border-box;background:#070A12;border:1px solid #2D3748;color:var(--txt);padding:9px;border-radius:7px;font-size:.88rem;font-family:inherit}
 .btn{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:.9rem;cursor:pointer;margin-top:4px}
+.b-sm{padding:6px 10px;font-size:.78rem;width:auto;margin-top:6px}
 .b-cyan{background:var(--cyan);color:#000}.b-gold{background:var(--gold);color:#000}.b-green{background:var(--green);color:#fff}
 .b-out{background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
 .b-red{background:rgba(239,68,68,.15);border:1px solid var(--red);color:var(--red)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .chip{background:#1F2937;border:1px solid #374151;padding:4px 9px;border-radius:14px;font-size:.75rem;cursor:pointer}
 .pitem{background:#0B101D;border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:8px}
+.alert-lab{background:rgba(16,185,129,.12);border:1px solid var(--green);border-radius:8px;padding:10px;margin-bottom:8px}
 .bdg{padding:2px 7px;border-radius:5px;font-size:.7rem;font-weight:bold}
 .bred{background:rgba(239,68,68,.2);color:#FCA5A5}.byel{background:rgba(255,183,3,.2);color:#FDE68A}.bgrn{background:rgba(16,185,129,.2);color:#6EE7B7}
 .qr{background:#fff;color:#000;padding:10px;border-radius:8px;text-align:center;margin-top:10px;display:none}
 .qr img{max-width:130px;margin:4px auto;display:block}
+.lab-img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--cyan);margin-top:8px;display:block;cursor:pointer}
+.cam-btn{display:block;text-align:center;background:rgba(0,240,255,.12);border:1px dashed var(--cyan);color:var(--cyan);padding:10px;border-radius:8px;font-weight:bold;font-size:.85rem;cursor:pointer;margin-top:6px}
 </style>
 </head>
 <body>
@@ -96,23 +100,25 @@ input,select,textarea{width:100%;box-sizing:border-box;background:#070A12;border
   </div>
 
   <div id="sec-doctor" class="sec">
+    <div id="docLabAlerts"></div>
     <div class="card">
       <h2>عيادة الطبيب (التشخيص والوصفة)</h2>
       <div class="fg"><label>اختر المريض:</label><select id="docSel" onchange="loadDoc()"></select></div>
-      <div id="docInfo" style="font-size:.82rem;color:var(--cyan);margin-bottom:8px"></div>
-      <div class="fg"><label>التشخيص المبدئي:</label><input id="docDiag" placeholder="اكتب التشخيص..."></div>
+      <div id="docInfo" style="font-size:.84rem;color:var(--cyan);margin-bottom:8px;font-weight:bold"></div>
+      <div id="docLabImgBox" style="margin-bottom:10px"></div>
+      <div class="fg"><label>التشخيص الطبي (قرار الطبيب):</label><input id="docDiag" placeholder="اكتب التشخيص بناءً على الفحص والنتائج..."></div>
       <div class="fg">
-        <label>فحوصات سريعة:</label>
+        <label>طلب تحاليل من المعمل:</label>
         <div class="chips">
           <span class="chip" onclick="ins('docLab','فحص ملاريا (BFFM)')">+ ملاريا</span>
           <span class="chip" onclick="ins('docLab','صورة دم (CBC)')">+ CBC</span>
           <span class="chip" onclick="ins('docLab','تايفويد (Widal)')">+ تايفويد</span>
           <span class="chip" onclick="ins('docLab','سكر عشوائي (RBS)')">+ سكر</span>
         </div>
-        <input id="docLab" placeholder="الفحوصات المطلوبة...">
+        <input id="docLab" placeholder="التحاليل المطلوبة...">
       </div>
       <div class="fg">
-        <label>الوصفة العلاجية:</label>
+        <label>الوصفة العلاجية للصيدلية:</label>
         <div class="chips">
           <span class="chip" onclick="ins('docRx','Artesunate Inj 60mg')">+ حقن ملاريا</span>
           <span class="chip" onclick="ins('docRx','Paracetamol 500mg')">+ باراسيتامول</span>
@@ -126,7 +132,10 @@ input,select,textarea{width:100%;box-sizing:border-box;background:#070A12;border
   </div>
 
   <div id="sec-lab" class="sec">
-    <div class="card"><h2>قسم المعمل والأشعة</h2><div id="listLab"></div></div>
+    <div class="card">
+      <h2>قسم المعمل والأشعة (تصوير أو إدخال القيم المخبرية)</h2>
+      <div id="listLab"></div>
+    </div>
   </div>
 
   <div id="sec-pharmacy" class="sec">
@@ -209,7 +218,7 @@ function addPatient() {
     triage: document.getElementById('pTri').value,
     dept: document.getElementById('pDept').value,
     vitals: document.getElementById('pVit').value,
-    diagnosis: '', labReq: '', labResult: '', rx: '', dispensed: false, updatedAt: Date.now()
+    diagnosis: '', labReq: '', labResult: '', labImg: '', rx: '', dispensed: false, updatedAt: Date.now()
   };
   saveRec(rec, true);
   document.getElementById('pName').value = '';
@@ -219,10 +228,17 @@ function addPatient() {
   document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(id + '|' + name);
 }
 
+function openDocFor(id) {
+  document.getElementById('docSel').value = id;
+  loadDoc();
+}
+
 function loadDoc() {
   const p = cache[document.getElementById('docSel').value];
-  if (!p) return;
-  document.getElementById('docInfo').innerText = p.dept + ' | ' + p.triage + (p.labResult ? ' | المعمل: ' + p.labResult : '');
+  const imgBox = document.getElementById('docLabImgBox');
+  if (!p) { document.getElementById('docInfo').innerText = ''; imgBox.innerHTML = ''; return; }
+  document.getElementById('docInfo').innerText = p.dept + ' | ' + p.triage + (p.labResult ? ' | القيم المخبرية: ' + p.labResult : '');
+  imgBox.innerHTML = p.labImg ? `<label>صورة ورقة المختبر المرفقة (اضغط للتكبير):</label><img src="${p.labImg}" class="lab-img" onclick="window.open(this.src)">` : '';
   document.getElementById('docDiag').value = p.diagnosis || '';
   document.getElementById('docLab').value = p.labReq || '';
   document.getElementById('docRx').value = p.rx || '';
@@ -239,10 +255,49 @@ function saveDoc() {
   alert('تم الحفظ والإرسال للأقسام');
 }
 
+// Smart Image Compression for Lab Paper Photo
+function handleLabPhoto(id, event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 700;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+      const p = cache[id];
+      const note = document.getElementById('lr_' + id) ? document.getElementById('lr_' + id).value.trim() : '';
+      p.labImg = compressedDataUrl;
+      p.labResult = note || 'مرفق صورة ورقة التحليل';
+      p.updatedAt = Date.now();
+      saveRec(p, true);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function setLab(id) {
   const v = document.getElementById('lr_' + id).value.trim();
-  if (!v) return alert('أدخل النتيجة');
+  if (!v) return alert('أدخل القيم المخبرية أو التقط صورة للورقة');
   const p = cache[id]; p.labResult = v; p.updatedAt = Date.now(); saveRec(p, true);
+}
+
+function editLab(id) {
+  const p = cache[id];
+  const oldVal = p.labResult === 'مرفق صورة ورقة التحليل' ? '' : (p.labResult || '');
+  p.labResult = '';
+  p.labImg = '';
+  render();
+  const inp = document.getElementById('lr_' + id);
+  if (inp) { inp.value = oldVal; inp.focus(); }
 }
 
 function setRx(id) {
@@ -253,7 +308,7 @@ function render() {
   const list = Object.values(cache).sort((a, b) => b.updatedAt - a.updatedAt);
   document.getElementById('sTot').innerText = list.length;
   document.getElementById('sCrit').innerText = list.filter(p => p.triage.includes('حرجة')).length;
-  document.getElementById('sLab').innerText = list.filter(p => p.labReq && !p.labResult).length;
+  document.getElementById('sLab').innerText = list.filter(p => p.labReq && !p.labResult && !p.labImg).length;
   document.getElementById('sDone').innerText = list.filter(p => p.dispensed).length;
 
   document.getElementById('listTri').innerHTML = list.length ? list.map(p => {
@@ -261,12 +316,41 @@ function render() {
     return `<div class="pitem"><div style="display:flex;justify-content:space-between"><strong>${p.name} (${p.id})</strong><span class="bdg ${c}">${p.triage}</span></div><div style="font-size:.78rem;color:var(--mut)">${p.dept} | العمر: ${p.age}</div></div>`;
   }).join('') : '<p style="color:var(--mut);font-size:.82rem">لا يوجد مرضى.</p>';
 
+  // Doctor Lab Results Banner
+  const readyLabs = list.filter(p => (p.labResult || p.labImg) && !p.dispensed);
+  document.getElementById('docLabAlerts').innerHTML = readyLabs.length ? `<div class="card" style="border-color:var(--green)"><h2>نتائج معمل جاهزة بانتظار قرار الطبيب (${readyLabs.length})</h2>` + readyLabs.map(p => `<div class="alert-lab"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${p.name} (${p.id})</strong><button type="button" class="btn b-green b-sm" style="margin:0" onclick="openDocFor('${p.id}')">فتح الملف وكتابة العلاج</button></div><div style="font-size:.82rem;color:var(--green);margin-top:4px">${p.labResult} ${p.labImg ? '📷 (توجد صورة)' : ''}</div></div>`).join('') + `</div>` : '';
+
   const sel = document.getElementById('docSel'), cur = sel.value;
-  sel.innerHTML = '<option value="">-- اختر مريضاً --</option>' + list.map(p => `<option value="${p.id}">${p.name} (${p.id})</option>`).join('');
+  sel.innerHTML = '<option value="">-- اختر مريضاً --</option>' + list.map(p => `<option value="${p.id}">${p.name} (${p.id})${(p.labResult || p.labImg) ? ' [نتيجة جاهزة]' : ''}</option>`).join('');
   if (cur && cache[cur]) sel.value = cur;
 
   const labs = list.filter(p => p.labReq);
-  document.getElementById('listLab').innerHTML = labs.length ? labs.map(p => `<div class="pitem"><strong>${p.name} (${p.id})</strong><div style="color:var(--gold);font-size:.82rem">المطلوب: ${p.labReq}</div>${p.labResult ? `<div style="color:var(--green);font-size:.82rem">النتيجة: ${p.labResult}</div>` : `<div class="frow" style="margin-top:6px"><input id="lr_${p.id}" placeholder="النتيجة..."><button type="button" class="btn b-cyan" style="margin:0" onclick="setLab('${p.id}')">إرسال</button></div>`}</div>`).join('') : '<p style="color:var(--mut);font-size:.82rem">لا توجد طلبات معمل.</p>';
+  document.getElementById('listLab').innerHTML = labs.length ? labs.map(p => {
+    const done = p.labResult || p.labImg;
+    return `<div class="pitem">
+      <strong>${p.name} (${p.id})</strong>
+      <div style="color:var(--gold);font-size:.82rem;margin-bottom:6px">المطلوب: ${p.labReq}</div>
+      ${done 
+        ? `<div style="display:flex;justify-content:space-between;align-items:center">
+             <span style="color:var(--green);font-size:.84rem">تم الإرسال للطبيب: ${p.labResult}</span>
+             <button type="button" class="btn b-out b-sm" style="margin:0" onclick="editLab('${p.id}')">إعادة / تعديل</button>
+           </div>
+           ${p.labImg ? `<img src="${p.labImg}" class="lab-img" onclick="window.open(this.src)">` : ''}`
+        : `<label class="cam-btn">📷 تصوير نتيجة التحليل بالكاميرا وإرسالها للطبيب
+             <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleLabPhoto('${p.id}', event)">
+           </label>
+           <div class="chips" style="margin-top:8px">
+             <span class="chip" onclick="ins('lr_${p.id}','Malaria (+ve)')">+ Malaria (+ve)</span>
+             <span class="chip" onclick="ins('lr_${p.id}','Malaria (-ve)')">+ Malaria (-ve)</span>
+             <span class="chip" onclick="ins('lr_${p.id}','Widal (+ve)')">+ Widal (+ve)</span>
+           </div>
+           <div class="frow" style="margin-top:4px">
+             <input id="lr_${p.id}" placeholder="أو اكتب القيم المخبرية...">
+             <button type="button" class="btn b-cyan" style="margin:0" onclick="setLab('${p.id}')">إرسال</button>
+           </div>`
+      }
+    </div>`;
+  }).join('') : '<p style="color:var(--mut);font-size:.82rem">لا توجد طلبات تحاليل.</p>';
 
   const rxs = list.filter(p => p.rx);
   document.getElementById('listRx').innerHTML = rxs.length ? rxs.map(p => `<div class="pitem"><div style="display:flex;justify-content:space-between"><strong>${p.name} (${p.id})</strong><span class="bdg ${p.dispensed ? 'bgrn' : 'byel'}">${p.dispensed ? 'تم الصرف' : 'بانتظار الصرف'}</span></div><div style="color:var(--cyan);font-size:.85rem;margin:5px 0">${p.rx}</div>${!p.dispensed ? `<button type="button" class="btn b-green" onclick="setRx('${p.id}')">تأكيد الصرف</button>` : ''}</div>`).join('') : '<p style="color:var(--mut);font-size:.82rem">لا توجد وصفات.</p>';
