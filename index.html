@@ -2,721 +2,555 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام مستشفى زالنجي التعليمي v1.3 | Zalingei Hospital OS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مستشفى زالنجي التعليمي - نظام الإدارة اللامركزي v1.3</title>
     <style>
         :root {
-            --bg: #0A0E1A;
-            --surface: #11182D;
-            --card: #16203A;
+            --bg-dark: #0A0E1A;
+            --card-bg: #111827;
+            --card-border: #1F2937;
             --cyan: #00F0FF;
             --gold: #FFB703;
             --green: #10B981;
             --red: #EF4444;
-            --yellow: #F59E0B;
-            --text: #F8FAFC;
-            --muted: #94A3B8;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
-        
-        header {
-            background: var(--surface);
-            border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-            padding: 14px 20px;
-            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-        }
-        .brand h1 { font-size: 1.15rem; color: var(--cyan); }
-        .brand span { font-size: 0.78rem; color: var(--gold); }
-        .status-pill {
-            display: flex; align-items: center; gap: 8px;
-            background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green);
-            padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; color: var(--green);
-        }
-        .status-pill.offline { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: var(--red); }
-        .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
 
-        nav {
-            display: flex; overflow-x: auto; background: #0D1324;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+        html, body {
+            overscroll-behavior-y: contain;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
         }
-        nav button {
-            flex: 1; min-width: 105px; background: none; border: none; color: var(--muted);
-            padding: 13px 8px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent;
-            font-size: 0.85rem; white-space: nowrap;
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 15px;
         }
-        nav button.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(0, 240, 255, 0.05); }
 
-        .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
-        .panel { display: none; }
-        .panel.active { display: block; }
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 15px 10px;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 15px;
+        }
 
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .header h1 {
+            color: var(--cyan);
+            font-size: 1.4rem;
+            margin: 0 0 5px 0;
+        }
+
+        .header p {
+            color: var(--gold);
+            font-size: 0.85rem;
+            margin: 0 0 12px 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--green);
+            color: var(--green);
+            cursor: pointer;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--green);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        .status-badge.connected {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .status-badge.connected .status-dot {
+            background-color: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 6px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.1);
+            border-bottom: 2px solid var(--cyan);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 1.4rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Cards & Forms */
+        .section { display: none; }
+        .section.active { display: block; }
+
         .card {
-            background: var(--surface); border: 1px solid rgba(0, 240, 255, 0.15);
-            border-radius: 12px; padding: 16px; margin-bottom: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 15px;
         }
-        .card h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 8px; }
-        
-        label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+
+        .card h2 {
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin: 0 0 14px 0;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 8px;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
         input, select, textarea {
-            width: 100%; background: #080C17; border: 1px solid rgba(0, 240, 255, 0.25);
-            color: #fff; padding: 10px; border-radius: 8px; font-size: 0.92rem;
+            width: 100%;
+            box-sizing: border-box;
+            background: #070A12;
+            border: 1px solid #2D3748;
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
         }
-        textarea { resize: vertical; min-height: 65px; }
-        
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-        .chip {
-            background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.35);
-            color: var(--cyan); padding: 4px 10px; border-radius: 14px; font-size: 0.78rem;
-            cursor: pointer; user-select: none;
-        }
-        .chip:hover { background: var(--cyan); color: #000; }
-        .chip.gold { border-color: rgba(255, 183, 3, 0.4); color: var(--gold); background: rgba(255, 183, 3, 0.1); }
-        .chip.gold:hover { background: var(--gold); color: #000; }
 
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        /* Buttons */
         .btn {
-            background: var(--cyan); color: #000; border: none; padding: 11px 16px;
-            border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; width: 100%;
-            font-size: 0.92rem;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 5px;
         }
-        .btn.gold { background: var(--gold); }
-        .btn.green { background: var(--green); color: #fff; }
-        .btn.outline { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); }
-        .btn.danger { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--red); color: var(--red); }
-        .btn.sm { padding: 6px 12px; font-size: 0.8rem; width: auto; margin-top: 6px; }
 
+        .btn-cyan { background: var(--cyan); color: #000; }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+        }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--red);
+            color: var(--red);
+        }
+
+        /* Quick Chips */
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .chip {
+            background: #1F2937;
+            border: 1px solid #374151;
+            color: var(--text-main);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .chip:active { background: var(--cyan); color: #000; }
+
+        /* Patient List Item */
         .patient-item {
-            background: var(--card); border-right: 4px solid var(--green);
-            padding: 13px; border-radius: 8px; margin-bottom: 11px;
-        }
-        .patient-item.urgent { border-right-color: var(--red); }
-        .patient-item.moderate { border-right-color: var(--yellow); }
-        .p-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .p-name { font-weight: bold; font-size: 1rem; color: #fff; }
-        .badge { padding: 3px 9px; border-radius: 12px; font-size: 0.74rem; font-weight: bold; }
-        .badge.red { background: rgba(239,68,68,0.2); color: var(--red); }
-        .badge.yellow { background: rgba(245,158,11,0.2); color: var(--yellow); }
-        .badge.green { background: rgba(16,185,129,0.2); color: var(--green); }
-        .p-meta { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
-        .p-box { background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 6px; margin-top: 8px; font-size: 0.86rem; }
-
-        .modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-            z-index: 200; align-items: center; justify-content: center; padding: 15px;
-        }
-        .modal.open { display: flex; }
-        .qr-ticket {
-            background: #fff; color: #0A0E1A; border-radius: 14px; padding: 22px;
-            max-width: 340px; width: 100%; text-align: center; border: 3px solid var(--gold);
-        }
-        .qr-ticket h3 { font-size: 1.1rem; margin-bottom: 4px; color: #0A0E1A; }
-        .qr-ticket p { font-size: 0.85rem; color: #334155; margin-bottom: 10px; }
-        #qrCanvas { border: 2px solid #0A0E1A; padding: 6px; background: #fff; margin: 8px auto; display: block; }
-
-        canvas#clinicalCanvas {
-            width: 100%; height: 220px; background: #060911;
-            border: 1px dashed var(--cyan); border-radius: 8px; touch-action: none; cursor: crosshair;
+            background: #0B101D;
+            border: 1px solid #1F2937;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
         }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
-        .stat-box { background: var(--surface); padding: 10px; border-radius: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.06); }
-        .stat-num { font-size: 1.3rem; font-weight: bold; color: var(--cyan); }
-        .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+        .badge-red { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid var(--red); }
+        .badge-yellow { background: rgba(255, 183, 3, 0.2); color: #FDE68A; border: 1px solid var(--gold); }
+        .badge-green { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; border: 1px solid var(--green); }
+
+        .qr-box {
+            background: #fff;
+            color: #000;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+        .qr-box img { max-width: 140px; margin: 5px auto; display: block; }
 
         @media print {
-            header, nav, .no-print { display: none !important; }
             body { background: #fff; color: #000; }
-            .card, .patient-item { border: 1px solid #ccc; background: #fff; color: #000; }
+            .tabs, .btn, .no-print { display: none !important; }
+            .card { border: 1px solid #000; background: #fff; color: #000; }
         }
     </style>
 </head>
 <body>
 
-<header>
-    <div class="brand">
-        <h1>مستشفى زالنجي التعليمي — نظام الإدارة اللامركزي v1.3</h1>
-        <span>Zalingei Hospital IndexedDB + CRDT + Backup OS | تطوير: م. هاشم محمد آدم</span>
-    </div>
-    <div id="netStatus" class="status-pill">
-        <span class="dot"></span>
-        <span id="netText">قاعدة بيانات IndexedDB نشطة (حفظ أبدي + CRDT)</span>
-    </div>
-</header>
-
-<nav class="no-print">
-    <button class="active" onclick="switchTab('triage', this)">1. الطوارئ والفرز</button>
-    <button onclick="switchTab('doctor', this)">2. عيادة الطبيب</button>
-    <button onclick="switchTab('lab', this)">3. المعمل والأشعة</button>
-    <button onclick="switchTab('pharmacy', this)">4. الصيدلية</button>
-    <button onclick="switchTab('sync', this)">5. الربط والأرشفة</button>
-</nav>
-
 <div class="container">
-    <div class="stats-grid no-print">
-        <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">إجمالي المرضى</div></div>
-        <div class="stat-box"><div class="stat-num" id="statUrgent" style="color:var(--red)">0</div><div class="stat-lbl">حالات حرجة</div></div>
-        <div class="stat-box"><div class="stat-num" id="statLab" style="color:var(--gold)">0</div><div class="stat-lbl">بانتظار المعمل</div></div>
-        <div class="stat-box"><div class="stat-num" id="statDone" style="color:var(--green)">0</div><div class="stat-lbl">تم الصرف</div></div>
+    <!-- Header -->
+    <div class="header">
+        <h1>مستشفى زالنجي التعليمي — نظام الإدارة اللامركزي v1.3</h1>
+        <p>Zalingei Hospital IndexedDB + CRDT + Backup OS | تطوير: م. هاشم محمد آدم</p>
+        <div id="connBadge" class="status-badge" onclick="switchTab('sync')">
+            <span class="status-dot"></span>
+            <span id="connText">قاعدة بيانات IndexedDB نشطة (حفظ أبدي + CRDT)</span>
+        </div>
     </div>
 
-    <!-- TAB 1: TRIAGE -->
-    <div id="triage" class="panel active">
-        <div class="grid-2">
-            <div class="card">
-                <h2>تسجيل مريض جديد (الاستقبال والفرز)</h2>
+    <!-- Navigation Tabs -->
+    <div class="tabs no-print">
+        <button class="tab-btn active" onclick="switchTab('triage', this)">1. الطوارئ والفرز</button>
+        <button class="tab-btn" onclick="switchTab('doctor', this)">2. عيادة الطبيب</button>
+        <button class="tab-btn" onclick="switchTab('lab', this)">3. المعمل والأشعة</button>
+        <button class="tab-btn" onclick="switchTab('pharmacy', this)">4. الصيدلية</button>
+        <button class="tab-btn" onclick="switchTab('sync', this)">5. الربط والأرشفة</button>
+    </div>
+
+    <!-- Live Counters -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-num" id="statTotal" style="color: var(--cyan);">0</span>
+            <span class="stat-label">إجمالي المرضى</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num" id="statCritical" style="color: var(--red);">0</span>
+            <span class="stat-label">حالات حرجة</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num" id="statLab" style="color: var(--gold);">0</span>
+            <span class="stat-label">بانتظار المعمل</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num" id="statDone" style="color: var(--green);">0</span>
+            <span class="stat-label">تم الصرف</span>
+        </div>
+    </div>
+
+    <!-- 1. Triage Section -->
+    <div id="sec-triage" class="section active">
+        <div class="card">
+            <h2>تسجيل مريض جديد (الاستقبال والفرز)</h2>
+            <div class="form-group">
                 <label>اسم المريض الثلاثي:</label>
                 <input type="text" id="pName" placeholder="مثال: أحمد إبراهيم محمد">
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <div>
-                        <label>العمر:</label>
-                        <input type="number" id="pAge" placeholder="32">
-                    </div>
-                    <div>
-                        <label>تصنيف الخطورة:</label>
-                        <select id="pSeverity">
-                            <option value="urgent">حالة حرجة (أحمر)</option>
-                            <option value="moderate" selected>متوسطة (أصفر)</option>
-                            <option value="normal">مستقرة (أخضر)</option>
-                        </select>
-                    </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>العمر:</label>
+                    <input type="number" id="pAge" value="32">
                 </div>
+                <div class="form-group">
+                    <label>تصنيف الخطورة:</label>
+                    <select id="pTriage">
+                        <option value="حالة حرجة (أحمر)">حالة حرجة (أحمر)</option>
+                        <option value="متوسطة (أصفر)" selected>متوسطة (أصفر)</option>
+                        <option value="مستقرة (أخضر)">مستقرة (أخضر)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
                 <label>القسم / الوحدة المحوّل إليها:</label>
                 <select id="pDept">
                     <option value="حوادث وطوارئ الباطنية">حوادث وطوارئ الباطنية</option>
-                    <option value="حوادث الجراحة والكسور">حوادث الجراحة والكسور</option>
+                    <option value="حوادث الجراحة والإصابات">حوادث الجراحة والإصابات</option>
                     <option value="طوارئ الأطفال">طوارئ الأطفال</option>
                     <option value="النساء والتوليد">النساء والتوليد</option>
                 </select>
+            </div>
+            <div class="form-group">
                 <label>العلامات الحيوية (الضغط / الحرارة / النبض):</label>
-                <input type="text" id="pVitals" placeholder="BP: 120/80 | Temp: 38.5°C | HR: 88">
-                <label>الشكوى الرئيسية:</label>
-                <textarea id="pComplaint" placeholder="وصف الأعراض الأولية..."></textarea>
-                <button class="btn" onclick="registerPatient()">حفظ وإصدار بطاقة المريض (QR)</button>
+                <input type="text" id="pVitals" value="BP: 120/80 | Temp: 38.5°C | HR: 88">
             </div>
+            <button class="btn btn-cyan" onclick="registerPatient()">تسجيل المريض وإصدار بطاقة QR</button>
 
-            <div class="card">
-                <h2>سجل الحالات المسجلة</h2>
-                <div id="triageList"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 2: DOCTOR -->
-    <div id="doctor" class="panel">
-        <div class="grid-2">
-            <div class="card">
-                <h2>معاينة الطبيب (بروتوكولات زالنجي السريعة)</h2>
-                <div style="display:flex; gap:8px; margin-bottom:8px;">
-                    <input type="text" id="quickIdSearch" placeholder="أدخل رقم الملف (P-12345) أو امسح QR...">
-                    <button class="btn gold" style="width:auto; margin:0;" onclick="scanPatientQR()">مسح QR</button>
-                </div>
-                <video id="qrVideo" style="display:none; width:100%; border-radius:8px; margin-bottom:8px;" playsinline></video>
-
-                <label>اختر ملف المريض:</label>
-                <select id="docPatientSelect" onchange="loadPatientForDoctor()"></select>
-                <div id="docPatientInfo" class="p-box" style="margin-top:10px; color:var(--cyan);"></div>
-
-                <label>طلب فحص معملي:</label>
-                <div class="chips">
-                    <span class="chip" onclick="appendField('docLabReq', 'Malaria RDT')">+ ملاريا RDT</span>
-                    <span class="chip" onclick="appendField('docLabReq', 'BFFM (شريحة ملاريا)')">+ شريحة ملاريا</span>
-                    <span class="chip" onclick="appendField('docLabReq', 'CBC (صورة دم)')">+ CBC</span>
-                    <span class="chip" onclick="appendField('docLabReq', 'Widal (تيفوئيد)')">+ تيفوئيد</span>
-                    <span class="chip" onclick="appendField('docLabReq', 'Urine General')">+ بول عام</span>
-                    <span class="chip" onclick="appendField('docLabReq', 'Blood Group')">+ فصيلة دم</span>
-                </div>
-                <input type="text" id="docLabReq" style="margin-top:6px;" placeholder="الفحوصات المطلوبة...">
-
-                <label>الوصفة العلاجية:</label>
-                <div class="chips">
-                    <span class="chip gold" onclick="appendField('docRx', 'Coartem Tabs')">+ Coartem</span>
-                    <span class="chip gold" onclick="appendField('docRx', 'Artesunate IV 60mg')">+ حقن Artesunate</span>
-                    <span class="chip gold" onclick="appendField('docRx', 'Ceftriaxone 1g IV')">+ Ceftriaxone</span>
-                    <span class="chip gold" onclick="appendField('docRx', 'Ringer Lactate 500ml')">+ درب رينجر</span>
-                    <span class="chip gold" onclick="appendField('docRx', 'Normal Saline 0.9%')">+ درب ملح</span>
-                    <span class="chip gold" onclick="appendField('docRx', 'Paracetamol 500mg')">+ بنادول</span>
-                </div>
-                <textarea id="docRx" style="margin-top:6px;" placeholder="التشخيص والجرعات..."></textarea>
-
-                <button class="btn gold" onclick="submitDoctorAction()">اعتماد التحديث وإرسال للأقسام</button>
-            </div>
-
-            <div class="card">
-                <h2>مخطط الفحص السريري (60 FPS)</h2>
-                <canvas id="clinicalCanvas"></canvas>
-                <button class="btn outline" onclick="clearCanvas()">مسح اللوحة</button>
+            <div id="qrResult" class="qr-box">
+                <strong id="qrTitle">بطاقة المريض</strong>
+                <img id="qrImg" src="" alt="QR">
+                <small id="qrCodeText"></small>
             </div>
         </div>
-    </div>
 
-    <!-- TAB 3: LAB -->
-    <div id="lab" class="panel">
         <div class="card">
-            <h2>طلبات الفحوصات المعملية والأشعة</h2>
+            <h2>سجل المرضى المسجلين</h2>
+            <div id="triageList"></div>
+        </div>
+    </div>
+
+    <!-- 2. Doctor Section -->
+    <div id="sec-doctor" class="section">
+        <div class="card">
+            <h2>عيادة الطبيب (التشخيص والوصفة)</h2>
+            <div class="form-group">
+                <label>اختر المريض:</label>
+                <select id="docPatientSelect" onchange="loadDoctorPatient()"></select>
+            </div>
+            <div id="docPatientInfo" style="font-size:0.85rem; color:var(--cyan); margin-bottom:10px;"></div>
+            
+            <div class="form-group">
+                <label>التشخيص المبدئي:</label>
+                <input type="text" id="docDiagnosis" placeholder="اكتب التشخيص الطبي...">
+            </div>
+
+            <div class="form-group">
+                <label>طلب فحوصات سريعة (اضغط للإضافة):</label>
+                <div class="chips">
+                    <span class="chip" onclick="addText('docLabReq', 'فحص ملاريا (BFFM/RDT)')">+ ملاريا</span>
+                    <span class="chip" onclick="addText('docLabReq', 'صورة دم كاملة (CBC)')">+ CBC</span>
+                    <span class="chip" onclick="addText('docLabReq', 'فحص تايفويد (Widal)')">+ تايفويد</span>
+                    <span class="chip" onclick="addText('docLabReq', 'فحص بول (Urine General)')">+ بول</span>
+                    <span class="chip" onclick="addText('docLabReq', 'سكر عشوائي (RBS)')">+ سكر</span>
+                </div>
+                <input type="text" id="docLabReq" placeholder="الفحوصات المطلوبة للمعمل...">
+            </div>
+
+            <div class="form-group">
+                <label>الوصفة العلاجية (اضغط للإضافة):</label>
+                <div class="chips">
+                    <span class="chip" onclick="addText('docRx', 'Artesunate Inj 60mg')">+ حقن ملاريا</span>
+                    <span class="chip" onclick="addText('docRx', 'Paracetamol 500mg Tab')">+ باراسيتامول</span>
+                    <span class="chip" onclick="addText('docRx', 'Normal Saline 0.9% IV')">+ درب ملح</span>
+                    <span class="chip" onclick="addText('docRx', 'Ceftriaxone 1g Vial')">+ سفترياكسون</span>
+                    <span class="chip" onclick="addText('docRx', 'Amoxicillin 500mg Cap')">+ أموكسيسيلين</span>
+                </div>
+                <textarea id="docRx" rows="2" placeholder="الأدوية والجرعات..."></textarea>
+            </div>
+
+            <button class="btn btn-gold" onclick="saveDoctorUpdate()">اعتماد التحديث وإرسال للمعمل/الصيدلية</button>
+        </div>
+    </div>
+
+    <!-- 3. Lab Section -->
+    <div id="sec-lab" class="section">
+        <div class="card">
+            <h2>قسم المعمل والأشعة (الطلبات الواردة)</h2>
             <div id="labList"></div>
         </div>
     </div>
 
-    <!-- TAB 4: PHARMACY -->
-    <div id="pharmacy" class="panel">
-        <div class="grid-2">
-            <div class="card">
-                <h2>الوصفات الطبية الجاهزة للصرف</h2>
-                <div id="pharmacyList"></div>
-            </div>
-            <div class="card">
-                <h2>مخزون الصيدلية الداخلية</h2>
-                <div id="inventoryList"></div>
-                <div style="display:flex; gap:6px; margin-top:12px;">
-                    <input type="text" id="newDrugName" placeholder="اسم دواء جديد...">
-                    <input type="number" id="newDrugQty" placeholder="الكمية" style="width:90px;">
-                    <button class="btn" style="width:auto; margin:0;" onclick="addInventoryItem()">إضافة</button>
-                </div>
-            </div>
+    <!-- 4. Pharmacy Section -->
+    <div id="sec-pharmacy" class="section">
+        <div class="card">
+            <h2>قسم الصيدلية وصرف الأدوية</h2>
+            <div id="pharmacyList"></div>
         </div>
     </div>
 
-    <!-- TAB 5: P2P SYNC & BACKUP -->
-    <div id="sync" class="panel">
-        <div class="grid-2">
-            <div class="card">
-                <h2>الأرشفة والنسخ الاحتياطي الدائم (Backup & Restore)</h2>
-                <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-                    يتم حفظ السجلات في قاعدة بيانات <strong>IndexedDB</strong> بسعة تتجاوز مليون مريض. في نهاية كل وردية، يمكنك تصدير نسخة احتياطية كملف صغير لإرسالها لأرشيف المستشفى أو استعادتها على أي جهاز آخر:
-                </p>
-                <button class="btn green" onclick="exportBackup()">1. تصدير نسخة احتياطية كاملة (ملف JSON)</button>
-                
-                <label style="margin-top:16px;">2. استعادة / دمج نسخة احتياطية من ملف سابق (CRDT Merge):</label>
-                <input type="file" id="importFile" accept=".json" onchange="importBackup(event)" style="padding:8px;">
-                
-                <hr style="border-color: rgba(255,255,255,0.1); margin: 16px 0;">
-                <button class="btn outline" onclick="window.print()">طباعة التقرير اليومي للمستشفى (PDF)</button>
+    <!-- 5. Sync & Backup Section -->
+    <div id="sec-sync" class="section">
+        <div class="card">
+            <h2>الأرشفة والنسخ الاحتياطي الدائم (Backup & Restore)</h2>
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+                يتم حفظ السجلات في قاعدة بيانات IndexedDB بسعة تتجاوز مليون مريض. في نهاية كل وردية، يمكنك تصدير نسخة احتياطية كملف صغير لإرسالها لأرشيف المستشفى أو استعادتها على أي جهاز آخر:
+            </p>
+            <button class="btn btn-green" onclick="exportBackup()">1. تصدير نسخة احتياطية كاملة (ملف JSON)</button>
+            <div class="form-group" style="margin-top:12px;">
+                <label>2. استعادة / دمج نسخة احتياطية من ملف سابق (CRDT Merge):</label>
+                <input type="file" id="importFile" accept=".json" onchange="importBackup(event)">
             </div>
+            <button class="btn btn-outline" onclick="window.print()">طباعة التقرير اليومي للمستشفى (PDF)</button>
+        </div>
 
-            <div class="card">
-                <h2>الربط المباشر بين الأقسام (WebRTC P2P)</h2>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <button class="btn" onclick="createOffer()">إنشاء دعوة (الاستقبال)</button>
-                    <button class="btn gold" onclick="acceptOffer()">قبول الربط (عيادة/صيدلية)</button>
-                </div>
+        <div class="card">
+            <h2>الربط المباشر بين الأقسام (WebRTC P2P)</h2>
+            <div class="form-row">
+                <button class="btn btn-cyan" onclick="createOffer()">إنشاء دعوة (الاستقبال)</button>
+                <button class="btn btn-gold" onclick="createAnswer()">قبول الربط (عيادة/صيدلية)</button>
+            </div>
+            <div class="form-group" style="margin-top:12px;">
                 <label>كود الإشارة المحلي:</label>
-                <textarea id="localSignal" readonly></textarea>
-                <label>كود الطرف الآخر:</label>
-                <textarea id="remoteSignal" placeholder="الصق كود القسم الآخر هنا..."></textarea>
-                <button class="btn outline" onclick="finalizeConnection()">إتمام الربط المباشر</button>
-                <button class="btn danger" onclick="toggleOfflineSim()">محاكاة انقطاع / عودة الشبكة</button>
+                <textarea id="localSDP" rows="3" readonly placeholder="سيظهر كود جهازك هنا..."></textarea>
             </div>
+            <div class="form-group">
+                <label>كود الطرف الآخر:</label>
+                <textarea id="remoteSDP" rows="3" placeholder="الصق كود القسم الآخر هنا..."></textarea>
+            </div>
+            <button class="btn btn-outline" onclick="completeConnection()">إتمام الربط المباشر</button>
+            <button class="btn btn-danger" style="margin-top:10px;" onclick="clearAllData()">مسح السجلات التجريبية</button>
         </div>
-    </div>
-</div>
-
-<!-- QR MODAL -->
-<div id="qrModal" class="modal">
-    <div class="qr-ticket">
-        <h3>مستشفى زالنجي التعليمي</h3>
-        <p>بطاقة متابعة مريض إلكترونية (Offline QR)</p>
-        <canvas id="qrCanvas" width="180" height="180"></canvas>
-        <div id="qrTicketDetails" style="font-size:0.9rem; line-height:1.6; margin-top:8px;"></div>
-        <button class="btn" style="background:#0A0E1A; color:#fff;" onclick="window.print()">طباعة البطاقة</button>
-        <button class="btn outline" style="color:#0A0E1A; border-color:#0A0E1A;" onclick="closeQrModal()">إغلاق</button>
     </div>
 </div>
 
 <script>
-    const NODE_ID = 'ZAL-' + Math.random().toString(36).substr(2, 5).toUpperCase();
-    let lamportClock = 0;
-    let isOfflineSim = false;
-    let offlineQueue = [];
+    // --- IndexedDB Setup ---
+    const DB_NAME = 'ZalingeiHospitalDB_v1';
+    const STORE_NAME = 'patients';
+    let db;
+    let patientsCache = {};
+    let isP2PConnected = false;
 
-    let state = {
-        patients: {},
-        inventory: {
-            'Coartem (Artemether/Lumefantrine)': 320,
-            'Artesunate IV 60mg Injection': 110,
-            'Ringer Lactate 500ml (IV)': 180,
-            'Normal Saline 0.9% (IV)': 240,
-            'Dextrose 5% 500ml (IV)': 140,
-            'Ceftriaxone 1g Vial': 165,
-            'Amoxicillin 500mg Caps': 500,
-            'Ciprofloxacin 500mg Tabs': 210,
-            'Paracetamol 500mg Tabs': 850,
-            'ORS (أملاح الإرواء الفموي)': 400
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
         }
     };
+    req.onsuccess = e => {
+        db = e.target.result;
+        loadAllPatients();
+    };
 
-    // --- 1. INDEXEDDB HIGH-CAPACITY PERSISTENCE ENGINE ---
-    const DB_NAME = 'ZalingeiHospitalDB';
-    const STORE_NAME = 'hospitalState';
-    let db = null;
-
-    function initDB() {
-        return new Promise((resolve) => {
-            const req = indexedDB.open(DB_NAME, 1);
-            req.onupgradeneeded = (e) => {
-                const database = e.target.result;
-                if (!database.objectStoreNames.contains(STORE_NAME)) {
-                    database.createObjectStore(STORE_NAME);
-                }
-            };
-            req.onsuccess = (e) => {
-                db = e.target.result;
-                const tx = db.transaction(STORE_NAME, 'readonly');
-                const getReq = tx.objectStore(STORE_NAME).get('main');
-                getReq.onsuccess = () => {
-                    if (getReq.result) {
-                        state = getReq.result.state || state;
-                        lamportClock = getReq.result.clock || 0;
-                    }
-                    renderAll();
-                    resolve();
-                };
-            };
-            req.onerror = () => { renderAll(); resolve(); };
-        });
-    }
-
-    function saveState() {
-        if (db) {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put({ state, clock: lamportClock }, 'main');
-        }
-        renderAll();
-    }
-
-    // --- 2. BACKUP & RESTORE (JSON EXPORT & CRDT MERGE IMPORT) ---
-    function exportBackup() {
-        const payload = {
-            hospital: 'Zalingei Teaching Hospital',
-            exportedAt: new Date().toISOString(),
-            clock: lamportClock,
-            state: state
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const dateStr = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `Zalingei-Hospital-Backup-${dateStr}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    function importBackup(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const data = JSON.parse(e.target.result);
-                if (!data.state || !data.state.patients) return alert('ملف غير صالح.');
-                // Merge patients via CRDT logic
-                let mergedCount = 0;
-                Object.values(data.state.patients).forEach(p => {
-                    const existing = state.patients[p.id];
-                    if (!existing || p.updatedAt > existing.updatedAt) {
-                        state.patients[p.id] = p;
-                        mergedCount++;
-                    }
-                });
-                if (data.state.inventory) {
-                    state.inventory = { ...state.inventory, ...data.state.inventory };
-                }
-                lamportClock = Math.max(lamportClock, data.clock || 0) + 1;
-                saveState();
-                alert(`تمت استعادة ودمج ${mergedCount} سجل مريض بنجاح دون أي تضارب!`);
-            } catch (err) {
-                alert('خطأ في قراءة ملف النسخة الاحتياطية.');
+    function saveRecordToDB(record, broadcast = true) {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => {
+            patientsCache[record.id] = record;
+            renderUI();
+            if (broadcast && dataChannel && dataChannel.readyState === 'open') {
+                dataChannel.send(JSON.stringify({ type: 'SYNC_RECORD', payload: record }));
             }
         };
-        reader.readAsText(file);
     }
 
-    // --- 3. WORKFLOW & UI ---
-    function appendField(elId, text) {
+    function loadAllPatients() {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const reqAll = tx.objectStore(STORE_NAME).getAll();
+        reqAll.onsuccess = () => {
+            patientsCache = {};
+            reqAll.result.forEach(p => patientsCache[p.id] = p);
+            renderUI();
+        };
+    }
+
+    // --- CRDT Merge Logic (Last-Write-Wins by updatedAt timestamp) ---
+    function mergeRecord(incoming) {
+        const existing = patientsCache[incoming.id];
+        if (!existing || incoming.updatedAt > existing.updatedAt) {
+            saveRecordToDB(incoming, false);
+        }
+    }
+
+    // --- Navigation ---
+    function switchTab(tabId, btnEl) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('sec-' + tabId).classList.add('active');
+        if (btnEl) {
+            btnEl.classList.add('active');
+        } else {
+            const btns = document.querySelectorAll('.tab-btn');
+            if (tabId === 'sync') btns[4].classList.add('active');
+        }
+    }
+
+    function addText(elId, text) {
         const el = document.getElementById(elId);
         el.value = el.value ? el.value + ' + ' + text : text;
     }
 
-    function addInventoryItem() {
-        const name = document.getElementById('newDrugName').value.trim();
-        const qty = parseInt(document.getElementById('newDrugQty').value);
-        if (!name || isNaN(qty)) return alert('أدخل اسم الدواء والكمية');
-        state.inventory[name] = (state.inventory[name] || 0) + qty;
-        document.getElementById('newDrugName').value = '';
-        document.getElementById('newDrugQty').value = '';
-        saveState();
-    }
-
-    function mergeRecord(incomingPatient) {
-        const existing = state.patients[incomingPatient.id];
-        if (!existing || incomingPatient.updatedAt > existing.updatedAt) {
-            state.patients[incomingPatient.id] = incomingPatient;
-            lamportClock = Math.max(lamportClock, incomingPatient.updatedAt) + 1;
-            saveState();
-        }
-    }
-
-    function broadcastUpdate(patientObj) {
-        if (isOfflineSim) { offlineQueue.push(patientObj); return; }
-        if (dataChannel && dataChannel.readyState === 'open') {
-            dataChannel.send(JSON.stringify({ type: 'SYNC_PATIENT', payload: patientObj }));
-        }
-    }
-
-    function drawPatientMatrix(text) {
-        const c = document.getElementById('qrCanvas');
-        const g = c.getContext('2d');
-        const size = 21, cell = c.width / size;
-        g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height);
-        g.fillStyle = '#0A0E1A';
-        function drawFinder(ox, oy) {
-            g.fillRect(ox*cell, oy*cell, 7*cell, 7*cell);
-            g.fillStyle = '#FFFFFF'; g.fillRect((ox+1)*cell, (oy+1)*cell, 5*cell, 5*cell);
-            g.fillStyle = '#0A0E1A'; g.fillRect((ox+2)*cell, (oy+2)*cell, 3*cell, 3*cell);
-        }
-        drawFinder(0, 0); drawFinder(size - 7, 0); drawFinder(0, size - 7);
-        let hash = 2166136261;
-        for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-        for (let y = 0; y < size; y++) {
-            for (let x = 0; x < size; x++) {
-                if ((x < 8 && y < 8) || (x > size - 9 && y < 8) || (x < 8 && y > size - 9)) continue;
-                const bit = ((hash >>> ((x + y) % 31)) ^ (text.charCodeAt((x * y) % text.length) || 0)) & 1;
-                if (bit) g.fillRect(x * cell, y * cell, cell, cell);
-            }
-        }
-    }
-
-    function showQrTicket(id) {
-        const p = state.patients[id];
-        if (!p) return;
-        drawPatientMatrix(`${p.id}|${p.name}`);
-        document.getElementById('qrTicketDetails').innerHTML = `
-            <strong>رقم الملف:</strong> ${p.id}<br>
-            <strong>الاسم:</strong> ${p.name} (${p.age} سنة)<br>
-            <strong>القسم:</strong> ${p.dept}<br>
-            <strong>التصنيف:</strong> ${p.severity === 'urgent' ? 'حرج (أحمر)' : p.severity === 'moderate' ? 'متوسط' : 'مستقر'}
-        `;
-        document.getElementById('qrModal').classList.add('open');
-    }
-    function closeQrModal() { document.getElementById('qrModal').classList.remove('open'); }
-
-    document.getElementById('quickIdSearch').addEventListener('input', (e) => {
-        const val = e.target.value.trim().toUpperCase();
-        if (state.patients[val]) { document.getElementById('docPatientSelect').value = val; loadPatientForDoctor(); }
-    });
-
-    async function scanPatientQR() {
-        const video = document.getElementById('qrVideo');
-        if (!('BarcodeDetector' in window)) return alert('اكتب رقم الملف (مثل P-12345) في خانة البحث السريع.');
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            video.srcObject = stream; video.style.display = 'block'; await video.play();
-            const detector = new BarcodeDetector({ formats: ['qr_code'] });
-            const scanLoop = setInterval(async () => {
-                const codes = await detector.detect(video);
-                if (codes.length > 0) {
-                    const pid = codes[0].rawValue.split('|')[0];
-                    if (state.patients[pid]) { document.getElementById('docPatientSelect').value = pid; loadPatientForDoctor(); }
-                    stream.getTracks().forEach(t => t.stop()); video.style.display = 'none'; clearInterval(scanLoop);
-                }
-            }, 400);
-        } catch (err) { alert('تعذر الوصول للكاميرا'); }
-    }
-
+    // --- 1. Triage Actions ---
     function registerPatient() {
         const name = document.getElementById('pName').value.trim();
         if (!name) return alert('الرجاء إدخال اسم المريض');
-        lamportClock++;
-        const id = 'P-' + Date.now().toString().slice(-5);
-        const patient = {
-            id, name,
-            age: document.getElementById('pAge').value || 'غير محدد',
-            severity: document.getElementById('pSeverity').value,
+
+        const id = 'ZLG-' + Math.floor(1000 + Math.random() * 9000);
+        const record = {
+            id,
+            name,
+            age: document.getElementById('pAge').value,
+            triage: document.getElementById('pTriage').value,
             dept: document.getElementById('pDept').value,
-            vitals: document.getElementById('pVitals').value || 'لم تُقَس',
-            complaint: document.getElementById('pComplaint').value || 'فحص عام',
-            labReq: '', labResult: '', rx: '', dispensed: false,
-            updatedAt: lamportClock, node: NODE_ID
+            vitals: document.getElementById('pVitals').value,
+            diagnosis: '',
+            labReq: '',
+            labResult: '',
+            rx: '',
+            dispensed: false,
+            updatedAt: Date.now()
         };
-        state.patients[id] = patient;
-        saveState();
-        broadcastUpdate(patient);
-        showQrTicket(id);
+
+        saveRecordToDB(record, true);
         document.getElementById('pName').value = '';
-        document.getElementById('pComplaint').value = '';
-    }
 
-    function loadPatientForDoctor() {
-        const id = document.getElementById('docPatientSelect').value;
-        const p = state.patients[id];
-        const infoBox = document.getElementById('docPatientInfo');
-        if (!p) { infoBox.innerHTML = 'لا يوجد مريض محدد.'; return; }
-        infoBox.innerHTML = `
-            <strong>المريض:</strong> ${p.name} (${p.age} سنة) | <strong>القسم:</strong> ${p.dept}<br>
-            <strong>العلامات الحيوية:</strong> ${p.vitals}<br>
-            <strong>الشكوى:</strong> ${p.complaint}<br>
-            ${p.labResult ? `<span style="color:var(--green)"><strong>نتيجة المعمل:</strong> ${p.labResult}</span>` : ''}
-        `;
-        document.getElementById('docLabReq').value = p.labReq || '';
-        document.getElementById('docRx').value = p.rx || '';
-    }
-
-    function submitDoctorAction() {
-        const id = document.getElementById('docPatientSelect').value;
-        const p = state.patients[id];
-        if (!p) return alert('اختر مريضاً أولاً');
-        lamportClock++;
-        p.labReq = document.getElementById('docLabReq').value.trim();
-        p.rx = document.getElementById('docRx').value.trim();
-        p.updatedAt = lamportClock;
-        saveState();
-        broadcastUpdate(p);
-        alert('تم اعتماد التحديث وإرساله للأقسام.');
-    }
-
-    function submitLabResult(id) {
-        const input = document.getElementById('labInput-' + id);
-        if (!input || !input.value.trim()) return alert('اكتب نتيجة الفحص أولاً');
-        lamportClock++;
-        const p = state.patients[id];
-        p.labResult = input.value.trim();
-        p.updatedAt = lamportClock;
-        saveState();
-        broadcastUpdate(p);
-    }
-
-    function dispenseMedicine(id) {
-        lamportClock++;
-        const p = state.patients[id];
-        p.dispensed = true;
-        p.updatedAt = lamportClock;
-        Object.keys(state.inventory).forEach(drug => {
-            const keyWord = drug.split(' ')[0].toLowerCase();
-            if (p.rx.toLowerCase().includes(keyWord) && state.inventory[drug] > 0) {
-                state.inventory[drug] -= 1;
-            }
-        });
-        saveState();
-        broadcastUpdate(p);
-    }
-
-    function renderAll() {
-        const patients = Object.values(state.patients).sort((a, b) => b.updatedAt - a.updatedAt);
-        document.getElementById('statTotal').textContent = patients.length;
-        document.getElementById('statUrgent').textContent = patients.filter(p => p.severity === 'urgent').length;
-        document.getElementById('statLab').textContent = patients.filter(p => p.labReq && !p.labResult).length;
-        document.getElementById('statDone').textContent = patients.filter(p => p.dispensed).length;
-
-        document.getElementById('triageList').innerHTML = patients.map(p => `
-            <div class="patient-item ${p.severity === 'urgent' ? 'urgent' : p.severity === 'moderate' ? 'moderate' : ''}">
-                <div class="p-header">
-                    <span class="p-name">${p.name} (${p.id})</span>
-                    <span class="badge ${p.severity === 'urgent' ? 'red' : p.severity === 'moderate' ? 'yellow' : 'green'}">
-                        ${p.severity === 'urgent' ? 'حرج' : p.severity === 'moderate' ? 'متوسط' : 'مستقر'}
-                    </span>
-                </div>
-                <div class="p-meta">القسم: ${p.dept} | العمر: ${p.age}<br>الحيوية: ${p.vitals} | الشكوى: ${p.complaint}</div>
-                <button class="btn outline sm" onclick="showQrTicket('${p.id}')">عرض بطاقة QR</button>
-                ${p.rx ? `<div class="p-box" style="color:var(--gold)"><strong>العلاج:</strong> ${p.rx}</div>` : ''}
-            </div>
-        `).join('') || '<p style="color:var(--muted)">لا توجد حالات مسجلة بعد.</p>';
-
-        const select = document.getElementById('docPatientSelect');
-        const currentSel = select.value;
-        select.innerHTML = patients.map(p => `<option value="${p.id}">${p.id} - ${p.name} (${p.dept})</option>`).join('');
-        if (currentSel && state.patients[currentSel]) select.value = currentSel;
-        loadPatientForDoctor();
-
-        document.getElementById('labList').innerHTML = patients.filter(p => p.labReq).map(p => `
-            <div class="patient-item">
-                <div class="p-header"><span class="p-name">${p.name} (${p.id})</span></div>
-                <div class="p-meta"><strong>الفحص المطلوب:</strong> <span style="color:var(--gold)">${p.labReq}</span></div>
-                ${p.labResult 
-                    ? `<div class="p-box" style="color:var(--green)"><strong>النتيجة:</strong> ${p.labResult}</div>`
-                    : `<div style="display:flex; gap:8px; margin-top:8px;">
-                        <input type="text" id="labInput-${p.id}" placeholder="أدخل النتيجة...">
-                        <button class="btn" style="width:auto; margin:0;" onclick="submitLabResult('${p.id}')">إرسال</button>
-                       </div>`
-                }
-            </div>
-        `).join('') || '<p style="color:var(--muted)">لا توجد طلبات فحص حالياً.</p>';
-
-        document.getElementById('pharmacyList').innerHTML = patients.filter(p => p.rx).map(p => `
-            <div class="patient-item">
-                <div class="p-header">
-                    <span class="p-name">${p.name} (${p.id})</span>
-                    <span class="badge ${p.dispensed ? 'green' : 'yellow'}">${p.dispensed ? 'تم الصرف' : 'بانتظار الصرف'}</span>
-                </div>
-                <div class="p-box">${p.rx}</div>
-                ${!p.dispensed ? `<button class="btn gold" onclick="dispenseMedicine('${p.id}')">تأكيد صرف الدواء وخصم المخزون</button>` : ''}
-            </div>
-        `).join('') || '<p style="color:var(--muted)">لا توجد وصفات جاهزة.</p>';
-
-        document.getElementById('inventoryList').innerHTML = Object.entries(state.inventory).map(([drug, qty]) => `
-            <div style="display:flex; justify-content:space-between; padding:9px; border-bottom:1px solid rgba(255,255,255,0.06);">
-                <span>${drug}</span>
-                <strong style="color:${qty < 50 ? 'var(--red)' : 'var(--cyan)'}">${qty} وحدة</strong>
-            </div>
-        `).join('');
-    }
-
-    function switchTab(tabId, btn) {
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        btn.classList.add('active');
-    }
-
-    const canvas = document.getElementById('clinicalCanvas');
-    const ctx = canvas.getContext('2d');
-    let drawing = false;
-    function initCanvas() {
-        canvas.width = canvas.offsetWidth || 400; canvas.height = 220;
-        ctx.strokeStyle = '#00F0FF'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-    }
-    window.addEventListener('resize', initCanvas);
-    setTimeout(initCanvas, 200);
-    function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        return { x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top };
-    }
-    canvas.addEventListener('pointerdown', (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-    canvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    canvas.addEventListener('pointerup', () => drawing = false);
-    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
-
-    let pc = null, dataChannel = null;
-    function setupPeer() {
-        pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-        pc.onicecandidate = (e) => { if (!e.candidate) document.getElementById('localSignal').value = btoa(unescape(encodeURIComponent(JSON.stringify(pc.localDescription)))); };
-        pc.ondatachannel = (e) => { dataChannel = e.channel; bindChannel(); };
-    }
-    function bindChannel() {
-        dataChannel.onopen = () => {
-            document.getElementById('netText').textContent = 'متصل مباشرة P2P بين الأقسام';
-            Object.values(state.patients).forEach(p => broadcastUpdate(p));
-        };
-        dataChannel.onmessage = (e) => { const msg = JSON.parse(e.data); if (msg.type === 'SYNC_PATIENT') mergeRecord(msg.payload); };
-    }
-    async function createOffer() { setupPeer(); dataChannel = pc.createDataChannel('zalingei-med'); bindChannel(); const o = await pc.createOffer(); await pc.setLocalDescription(o); }
-    async function acceptOffer() {
-        const raw = document.getElementById('remoteSignal').value.trim(); if (!raw) return alert('الصق كود الاستقبال أولاً');
-        setupPeer(); await pc.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(raw)))));
-        const a = await pc.createAnswer(); await pc.setLocalDescription(a);
-    }
-    async function finalizeConnection() {
-        const raw = document.getElementById('remoteSignal').value.trim(); if (!raw || !pc) return;
-        await pc.setRemoteDescription(JSON.parse(decodeURIComponent(escape(atob(raw)))));
-    }
-    function toggleOfflineSim() {
-        isOfflineSim = !isOfflineSim;
-        const pill = document.getElementById('netStatus'), txt = document.getElementById('netText');
-        if (isOfflineSim) { pill.classList.add('offline'); txt.textContent = 'الشبكة مقطوعة (العمل مستمر محلياً Offline CRDT)'; }
-        else { pill.classList.remove('offline'); txt.textContent = 'عادت الشبكة — تم دمج السجلات تلقائياً!'; offlineQueue.forEach(p => broadcastUpdate(p)); offlineQueue = []; }
-    }
-
-    initDB();
-</script>
-</body>
-</html>
+        // Show QR
+        const qrBox = document.getElementById('qrResult');
+        qrBox.style.display = 'block';
+        document.getElementById('qrTitle').innerText = `${name} (${id})`;
+        document.getElementById('qrCodeText').innerText = `${record.dept} \vert{}${record.triage}`;
+        document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(id + '\vert{}' + name)}`; }  // --- 2. Doctor Actions --- function loadDoctorPatient() { const id = document.getElementById('docPatientSelect').value; const p = patientsCache[id]; if (!p) return; document.getElementById('docPatientInfo').innerText = `القسم: ${p.dept} |
