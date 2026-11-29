@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مستشفى زالنجي التعليمي - نظام الإدارة اللامركزي v1.3</title>
+<title>مستشفى زالنجي التعليمي - نظام الإدارة اللامركزي v1.4</title>
 <style>
 :root{--bg:#0A0E1A;--card:#111827;--bdr:#1F2937;--cyan:#00F0FF;--gold:#FFB703;--green:#10B981;--red:#EF4444;--txt:#F3F4F6;--mut:#9CA3AF}
 html,body{overscroll-behavior-y:contain;margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif}
@@ -38,16 +38,18 @@ input,select,textarea{width:100%;box-sizing:border-box;background:#070A12;border
 .alert-lab{background:rgba(16,185,129,.12);border:1px solid var(--green);border-radius:8px;padding:10px;margin-bottom:8px}
 .bdg{padding:2px 7px;border-radius:5px;font-size:.7rem;font-weight:bold}
 .bred{background:rgba(239,68,68,.2);color:#FCA5A5}.byel{background:rgba(255,183,3,.2);color:#FDE68A}.bgrn{background:rgba(16,185,129,.2);color:#6EE7B7}
+.broom{background:rgba(0,240,255,.15);color:var(--cyan);border:1px solid rgba(0,240,255,.3);padding:2px 7px;border-radius:5px;font-size:.7rem}
 .qr{background:#fff;color:#000;padding:10px;border-radius:8px;text-align:center;margin-top:10px;display:none}
 .qr img{max-width:130px;margin:4px auto;display:block}
 .lab-img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--cyan);margin-top:8px;display:block;cursor:pointer}
 .cam-btn{display:block;text-align:center;background:rgba(0,240,255,.12);border:1px dashed var(--cyan);color:var(--cyan);padding:10px;border-radius:8px;font-weight:bold;font-size:.85rem;cursor:pointer;margin-top:6px}
+.filter-box{background:#0B1221;border:1px solid var(--cyan);border-radius:8px;padding:10px;margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hdr">
-    <h1>مستشفى زالنجي التعليمي — نظام الإدارة اللامركزي v1.3</h1>
+    <h1>مستشفى زالنجي التعليمي — نظام الإدارة اللامركزي v1.4</h1>
     <p>Zalingei Hospital IndexedDB + CRDT + Backup OS | تطوير: م. هاشم محمد آدم</p>
     <div id="cBadge" class="badge-st" onclick="goTab('sync')">
       <span class="dot"></span>
@@ -84,13 +86,28 @@ input,select,textarea{width:100%;box-sizing:border-box;background:#070A12;border
           </select>
         </div>
       </div>
-      <div class="fg"><label>القسم المحوّل إليه:</label>
-        <select id="pDept">
-          <option>حوادث وطوارئ الباطنية</option>
-          <option>حوادث الجراحة والإصابات</option>
-          <option>طوارئ الأطفال</option>
-          <option>النساء والتوليد</option>
-        </select>
+      <div class="frow">
+        <div class="fg"><label>القسم / التخصص الطبي:</label>
+          <select id="pDept">
+            <option value="حوادث وطوارئ الباطنية">حوادث وطوارئ الباطنية</option>
+            <option value="حوادث الجراحة والإصابات">حوادث الجراحة والإصابات</option>
+            <option value="طوارئ الأطفال">طوارئ الأطفال</option>
+            <option value="النساء والتوليد">النساء والتوليد</option>
+            <option value="عيادة الأنف والأذن والحنجرة (ENT)">الأنف والأذن والحنجرة (ENT)</option>
+            <option value="عيادة الأسنان">عيادة الأسنان</option>
+            <option value="عيادة العيون">عيادة العيون</option>
+            <option value="عيادة العظام">عيادة العظام</option>
+          </select>
+        </div>
+        <div class="fg"><label>غرفة الطبيب / الوجهة:</label>
+          <select id="pRoom">
+            <option value="غرفة دكتور 1">غرفة دكتور 1</option>
+            <option value="غرفة دكتور 2">غرفة دكتور 2</option>
+            <option value="غرفة دكتور 3">غرفة دكتور 3</option>
+            <option value="غرفة دكتور 4">غرفة دكتور 4</option>
+            <option value="عيادة التخصص مباشر">عيادة التخصص مباشر</option>
+          </select>
+        </div>
       </div>
       <div class="fg"><label>العلامات الحيوية:</label><input id="pVit" value="BP: 120/80 | Temp: 38.5°C | HR: 88"></div>
       <button type="button" class="btn b-cyan" onclick="addPatient()">تسجيل المريض وإصدار بطاقة QR</button>
@@ -100,7 +117,23 @@ input,select,textarea{width:100%;box-sizing:border-box;background:#070A12;border
   </div>
 
   <div id="sec-doctor" class="sec">
+    <div class="filter-box">
+      <label style="color:var(--cyan);font-weight:bold">تحديد غرفة الطبيب أو التخصص الحالي (للفلترة):</label>
+      <select id="docRoomFilter" onchange="render()">
+        <option value="ALL">عرض جميع الغرف والتخصصات</option>
+        <option value="غرفة دكتور 1">غرفة دكتور 1</option>
+        <option value="غرفة دكتور 2">غرفة دكتور 2</option>
+        <option value="غرفة دكتور 3">غرفة دكتور 3</option>
+        <option value="غرفة دكتور 4">غرفة دكتور 4</option>
+        <option value="عيادة الأنف والأذن والحنجرة (ENT)">عيادة الأنف والأذن والحنجرة (ENT)</option>
+        <option value="عيادة الأسنان">عيادة الأسنان</option>
+        <option value="عيادة العيون">عيادة العيون</option>
+        <option value="عيادة العظام">عيادة العظام</option>
+      </select>
+    </div>
+
     <div id="docLabAlerts"></div>
+
     <div class="card">
       <h2>عيادة الطبيب (التشخيص والوصفة)</h2>
       <div class="fg"><label>اختر المريض:</label><select id="docSel" onchange="loadDoc()"></select></div>
@@ -217,6 +250,7 @@ function addPatient() {
     id, name, age: document.getElementById('pAge').value,
     triage: document.getElementById('pTri').value,
     dept: document.getElementById('pDept').value,
+    room: document.getElementById('pRoom').value,
     vitals: document.getElementById('pVit').value,
     diagnosis: '', labReq: '', labResult: '', labImg: '', rx: '', dispensed: false, updatedAt: Date.now()
   };
@@ -224,8 +258,8 @@ function addPatient() {
   document.getElementById('pName').value = '';
   document.getElementById('qrBox').style.display = 'block';
   document.getElementById('qrTit').innerText = name + ' (' + id + ')';
-  document.getElementById('qrSub').innerText = rec.dept + ' | ' + rec.triage;
-  document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(id + '|' + name);
+  document.getElementById('qrSub').innerText = rec.dept + ' | ' + rec.room + ' | ' + rec.triage;
+  document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(id + '|' + name + '|' + rec.room);
 }
 
 function openDocFor(id) {
@@ -237,7 +271,7 @@ function loadDoc() {
   const p = cache[document.getElementById('docSel').value];
   const imgBox = document.getElementById('docLabImgBox');
   if (!p) { document.getElementById('docInfo').innerText = ''; imgBox.innerHTML = ''; return; }
-  document.getElementById('docInfo').innerText = p.dept + ' | ' + p.triage + (p.labResult ? ' | القيم المخبرية: ' + p.labResult : '');
+  document.getElementById('docInfo').innerText = p.dept + ' | ' + (p.room || '') + ' | ' + p.triage + (p.labResult ? ' | القيم المخبرية: ' + p.labResult : '');
   imgBox.innerHTML = p.labImg ? `<label>صورة ورقة المختبر المرفقة (اضغط للتكبير):</label><img src="${p.labImg}" class="lab-img" onclick="window.open(this.src)">` : '';
   document.getElementById('docDiag').value = p.diagnosis || '';
   document.getElementById('docLab').value = p.labReq || '';
@@ -255,7 +289,6 @@ function saveDoc() {
   alert('تم الحفظ والإرسال للأقسام');
 }
 
-// Smart Image Compression for Lab Paper Photo
 function handleLabPhoto(id, event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -313,23 +346,27 @@ function render() {
 
   document.getElementById('listTri').innerHTML = list.length ? list.map(p => {
     const c = p.triage.includes('حرجة') ? 'bred' : (p.triage.includes('متوسطة') ? 'byel' : 'bgrn');
-    return `<div class="pitem"><div style="display:flex;justify-content:space-between"><strong>${p.name} (${p.id})</strong><span class="bdg ${c}">${p.triage}</span></div><div style="font-size:.78rem;color:var(--mut)">${p.dept} | العمر: ${p.age}</div></div>`;
+    return `<div class="pitem"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${p.name} (${p.id})</strong><span class="bdg ${c}">${p.triage}</span></div><div style="font-size:.78rem;color:var(--mut);margin-top:4px">${p.dept} | <span class="broom">${p.room || 'غير محدد'}</span> | العمر: ${p.age}</div></div>`;
   }).join('') : '<p style="color:var(--mut);font-size:.82rem">لا يوجد مرضى.</p>';
 
+  // Filter for Doctor Room / Specialty
+  const fVal = document.getElementById('docRoomFilter').value;
+  const docFilteredList = fVal === 'ALL' ? list : list.filter(p => p.room === fVal || p.dept === fVal);
+
   // Doctor Lab Results Banner
-  const readyLabs = list.filter(p => (p.labResult || p.labImg) && !p.dispensed);
-  document.getElementById('docLabAlerts').innerHTML = readyLabs.length ? `<div class="card" style="border-color:var(--green)"><h2>نتائج معمل جاهزة بانتظار قرار الطبيب (${readyLabs.length})</h2>` + readyLabs.map(p => `<div class="alert-lab"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${p.name} (${p.id})</strong><button type="button" class="btn b-green b-sm" style="margin:0" onclick="openDocFor('${p.id}')">فتح الملف وكتابة العلاج</button></div><div style="font-size:.82rem;color:var(--green);margin-top:4px">${p.labResult} ${p.labImg ? '📷 (توجد صورة)' : ''}</div></div>`).join('') + `</div>` : '';
+  const readyLabs = docFilteredList.filter(p => (p.labResult || p.labImg) && !p.dispensed);
+  document.getElementById('docLabAlerts').innerHTML = readyLabs.length ? `<div class="card" style="border-color:var(--green)"><h2>نتائج معمل جاهزة بانتظار قرار الطبيب (${readyLabs.length})</h2>` + readyLabs.map(p => `<div class="alert-lab"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${p.name} (${p.id})</strong><button type="button" class="btn b-green b-sm" style="margin:0" onclick="openDocFor('${p.id}')">فتح الملف وكتابة العلاج</button></div><div style="font-size:.8rem;color:var(--cyan);margin-top:2px">${p.dept} — ${p.room || ''}</div><div style="font-size:.82rem;color:var(--green);margin-top:4px">${p.labResult} ${p.labImg ? '📷 (توجد صورة)' : ''}</div></div>`).join('') + `</div>` : '';
 
   const sel = document.getElementById('docSel'), cur = sel.value;
-  sel.innerHTML = '<option value="">-- اختر مريضاً --</option>' + list.map(p => `<option value="${p.id}">${p.name} (${p.id})${(p.labResult || p.labImg) ? ' [نتيجة جاهزة]' : ''}</option>`).join('');
-  if (cur && cache[cur]) sel.value = cur;
+  sel.innerHTML = '<option value="">-- اختر مريضاً --</option>' + docFilteredList.map(p => `<option value="${p.id}">${p.name} (${p.id}) [${p.room || p.dept}]${(p.labResult || p.labImg) ? ' ✅' : ''}</option>`).join('');
+  if (cur && docFilteredList.some(p => p.id === cur)) sel.value = cur;
 
   const labs = list.filter(p => p.labReq);
   document.getElementById('listLab').innerHTML = labs.length ? labs.map(p => {
     const done = p.labResult || p.labImg;
     return `<div class="pitem">
-      <strong>${p.name} (${p.id})</strong>
-      <div style="color:var(--gold);font-size:.82rem;margin-bottom:6px">المطلوب: ${p.labReq}</div>
+      <div style="display:flex;justify-content:space-between"><strong>${p.name} (${p.id})</strong><span class="broom">${p.room || p.dept}</span></div>
+      <div style="color:var(--gold);font-size:.82rem;margin:4px 0 6px">المطلوب: ${p.labReq}</div>
       ${done 
         ? `<div style="display:flex;justify-content:space-between;align-items:center">
              <span style="color:var(--green);font-size:.84rem">تم الإرسال للطبيب: ${p.labResult}</span>
@@ -353,7 +390,7 @@ function render() {
   }).join('') : '<p style="color:var(--mut);font-size:.82rem">لا توجد طلبات تحاليل.</p>';
 
   const rxs = list.filter(p => p.rx);
-  document.getElementById('listRx').innerHTML = rxs.length ? rxs.map(p => `<div class="pitem"><div style="display:flex;justify-content:space-between"><strong>${p.name} (${p.id})</strong><span class="bdg ${p.dispensed ? 'bgrn' : 'byel'}">${p.dispensed ? 'تم الصرف' : 'بانتظار الصرف'}</span></div><div style="color:var(--cyan);font-size:.85rem;margin:5px 0">${p.rx}</div>${!p.dispensed ? `<button type="button" class="btn b-green" onclick="setRx('${p.id}')">تأكيد الصرف</button>` : ''}</div>`).join('') : '<p style="color:var(--mut);font-size:.82rem">لا توجد وصفات.</p>';
+  document.getElementById('listRx').innerHTML = rxs.length ? rxs.map(p => `<div class="pitem"><div style="display:flex;justify-content:space-between"><strong>${p.name} (${p.id})</strong><span class="bdg ${p.dispensed ? 'bgrn' : 'byel'}">${p.dispensed ? 'تم الصرف' : 'بانتظار الصرف'}</span></div><div style="font-size:.76rem;color:var(--mut);margin-top:2px">${p.dept} — ${p.room || ''}</div><div style="color:var(--cyan);font-size:.85rem;margin:5px 0">${p.rx}</div>${!p.dispensed ? `<button type="button" class="btn b-green" onclick="setRx('${p.id}')">تأكيد الصرف</button>` : ''}</div>`).join('') : '<p style="color:var(--mut);font-size:.82rem">لا توجد وصفات.</p>';
 }
 
 function expJson() {
